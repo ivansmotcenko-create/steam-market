@@ -1,0 +1,672 @@
+import requests
+import json
+
+# Реальные игры Steam с актуальными данными
+steam_games = [
+    {
+        "id": 730,
+        "name": "Counter-Strike 2",
+        "price": "Бесплатно",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg",
+        "genres": ["FPS", "Action", "Multiplayer"],
+        "description": "Легендарный шутер от первого лица"
+    },
+    {
+        "id": 570,
+        "name": "Dota 2",
+        "price": "Бесплатно",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg",
+        "genres": ["MOBA", "Strategy", "Fantasy"],
+        "description": "Популярная MOBA игра"
+    },
+    {
+        "id": 440,
+        "name": "Team Fortress 2",
+        "price": "Бесплатно",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/440/header.jpg",
+        "genres": ["FPS", "Action", "Multiplayer"],
+        "description": "Командный шутер с уникальными классами"
+    },
+    {
+        "id": 4000,
+        "name": "Garry's Mod",
+        "price": "199 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/4000/header.jpg",
+        "genres": ["Sandbox", "Indie", "Multiplayer"],
+        "description": "Песочница с безграничными возможностями"
+    },
+    {
+        "id": 550,
+        "name": "Left 4 Dead 2",
+        "price": "149 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/550/header.jpg",
+        "genres": ["Zombies", "FPS", "Co-op"],
+        "description": "Кооперативный шутер про зомби"
+    },
+    {
+        "id": 620,
+        "name": "Portal 2",
+        "price": "199 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/620/header.jpg",
+        "genres": ["Puzzle", "Sci-fi", "Story Rich"],
+        "description": "Легендарная головоломка от Valve"
+    },
+    {
+        "id": 220,
+        "name": "Half-Life 2",
+        "price": "99 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/220/header.jpg",
+        "genres": ["FPS", "Sci-fi", "Story Rich"],
+        "description": "Культовый шутер с сюжетом"
+    },
+    {
+        "id": 240,
+        "name": "Counter-Strike: Source",
+        "price": "199 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/240/header.jpg",
+        "genres": ["FPS", "Action", "Multiplayer"],
+        "description": "Классика жанра от Valve"
+    },
+    {
+        "id": 359550,
+        "name": "Tom Clancy's Rainbow Six Siege",
+        "price": "999 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/359550/header.jpg",
+        "genres": ["FPS", "Tactical", "Multiplayer"],
+        "description": "Тактический шутер от Ubisoft"
+    },
+    {
+        "id": 578080,
+        "name": "PUBG: BATTLEGROUNDS",
+        "price": "Бесплатно",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/578080/header.jpg",
+        "genres": ["Battle Royale", "FPS", "Multiplayer"],
+        "description": "Популярная королевская битва"
+    },
+    {
+        "id": 271590,
+        "name": "Grand Theft Auto V",
+        "price": "1 499 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/271590/header.jpg",
+        "genres": ["Open World", "Action", "Crime"],
+        "description": "Легендарная игра от Rockstar"
+    },
+    {
+        "id": 1174180,
+        "name": "Red Dead Redemption 2",
+        "price": "2 499 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/1174180/header.jpg",
+        "genres": ["Open World", "Western", "Story Rich"],
+        "description": "Эпическая вестерн-одиссея"
+    },
+    {
+        "id": 292030,
+        "name": "The Witcher 3: Wild Hunt",
+        "price": "1 199 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/292030/header.jpg",
+        "genres": ["RPG", "Open World", "Fantasy"],
+        "description": "Культовая RPG от CD Projekt Red"
+    },
+    {
+        "id": 814380,
+        "name": "Sekiro: Shadows Die Twice",
+        "price": "1 999 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/814380/header.jpg",
+        "genres": ["Action", "Souls-like", "Ninja"],
+        "description": "Сложный экшен от FromSoftware"
+    },
+    {
+        "id": 646570,
+        "name": "Slay the Spire",
+        "price": "435 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/646570/header.jpg",
+        "genres": ["Roguelike", "Card Game", "Indie"],
+        "description": "Карточный рогалик"
+    },
+    {
+        "id": 413150,
+        "name": "Stardew Valley",
+        "price": "360 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg",
+        "genres": ["Farming", "RPG", "Indie"],
+        "description": "Уютная фермерская игра"
+    },
+    {
+        "id": 367520,
+        "name": "Hollow Knight",
+        "price": "419 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/367520/header.jpg",
+        "genres": ["Metroidvania", "Indie", "Souls-like"],
+        "description": "Красивый метроидвания"
+    },
+    {
+        "id": 105600,
+        "name": "Terraria",
+        "price": "249 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/105600/header.jpg",
+        "genres": ["Sandbox", "Adventure", "Indie"],
+        "description": "2D песочница с крафтом"
+    },
+    {
+        "id": 252490,
+        "name": "Rust",
+        "price": "725 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/252490/header.jpg",
+        "genres": ["Survival", "Open World", "Multiplayer"],
+        "description": "Выживание в суровом мире"
+    },
+    {
+        "id": 346110,
+        "name": "ARK: Survival Evolved",
+        "price": "1 099 руб.",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/346110/header.jpg",
+        "genres": ["Survival", "Dinosaurs", "Open World"],
+        "description": "Выживание с динозаврами"
+    }
+]
+
+# Создаём один HTML файл
+html_content = f'''<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steam Market - Игры Steam</title>
+    <style>
+        * {{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }}
+        
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1b2838;
+            color: #c7d5e0;
+            line-height: 1.6;
+        }}
+        
+        /* Header */
+        .header {{
+            background: #171a21;
+            padding: 15px 0;
+            border-bottom: 1px solid #2a475e;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }}
+        
+        .container {{
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }}
+        
+        .header-content {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }}
+        
+        .logo {{
+            font-size: 24px;
+            font-weight: bold;
+            color: #66c0f4;
+            white-space: nowrap;
+        }}
+        
+        .search-box {{
+            flex: 1;
+            max-width: 500px;
+        }}
+        
+        .search-box input {{
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #2a475e;
+            background: #2a475e;
+            color: #fff;
+            border-radius: 3px;
+            font-size: 14px;
+        }}
+        
+        .search-box input:focus {{
+            outline: none;
+            border-color: #66c0f4;
+        }}
+        
+        .cart-btn {{
+            background: #66c0f4;
+            color: #1b2838;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }}
+        
+        .cart-btn:hover {{
+            background: #4a9fd8;
+        }}
+        
+        /* Navigation */
+        .nav {{
+            background: #2a475e;
+            padding: 10px 0;
+        }}
+        
+        .nav-content {{
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }}
+        
+        .nav-btn {{
+            background: transparent;
+            border: 1px solid #66c0f4;
+            color: #66c0f4;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }}
+        
+        .nav-btn:hover,
+        .nav-btn.active {{
+            background: #66c0f4;
+            color: #1b2838;
+        }}
+        
+        /* Main */
+        .main {{
+            padding: 30px 0;
+        }}
+        
+        .section-title {{
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #fff;
+        }}
+        
+        .games-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }}
+        
+        .game-card {{
+            background: #2a475e;
+            border-radius: 5px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }}
+        
+        .game-card:hover {{
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }}
+        
+        .game-image {{
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            display: block;
+        }}
+        
+        .game-info {{
+            padding: 15px;
+        }}
+        
+        .game-title {{
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #fff;
+        }}
+        
+        .game-description {{
+            font-size: 13px;
+            color: #8f98a0;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }}
+        
+        .game-genres {{
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }}
+        
+        .genre-tag {{
+            background: #1b2838;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+        }}
+        
+        .game-footer {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+        
+        .game-price {{
+            font-size: 18px;
+            font-weight: bold;
+            color: #66c0f4;
+        }}
+        
+        .buy-button {{
+            padding: 8px 20px;
+            background: #66c0f4;
+            border: none;
+            color: #1b2838;
+            font-weight: bold;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }}
+        
+        .buy-button:hover {{
+            background: #4a9fd8;
+        }}
+        
+        /* Footer */
+        .footer {{
+            background: #171a21;
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+            color: #8f98a0;
+        }}
+        
+        /* Modal */
+        .modal {{
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }}
+        
+        .modal.active {{
+            display: flex;
+        }}
+        
+        .modal-content {{
+            background: #2a475e;
+            padding: 30px;
+            border-radius: 5px;
+            max-width: 500px;
+            width: 90%;
+        }}
+        
+        .modal-title {{
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #fff;
+        }}
+        
+        .modal-body {{
+            margin-bottom: 20px;
+        }}
+        
+        .cart-item {{
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #1b2838;
+            margin-bottom: 10px;
+            border-radius: 3px;
+        }}
+        
+        .cart-total {{
+            font-size: 20px;
+            font-weight: bold;
+            color: #66c0f4;
+            text-align: right;
+            margin-top: 20px;
+        }}
+        
+        .close-btn {{
+            background: #c7d5e0;
+            color: #1b2838;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }}
+        
+        /* Responsive */
+        @media (max-width: 768px) {{
+            .header-content {{
+                flex-direction: column;
+            }}
+            
+            .search-box {{
+                max-width: 100%;
+            }}
+            
+            .games-grid {{
+                grid-template-columns: 1fr;
+            }}
+        }}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">🎮 Steam Market</div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Поиск игр...">
+                </div>
+                <button class="cart-btn" onclick="openCart()">🛒 Корзина (<span id="cartCount">0</span>)</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <button class="nav-btn active" onclick="filterGames('all')">Все игры</button>
+                <button class="nav-btn" onclick="filterGames('free')">Бесплатные</button>
+                <button class="nav-btn" onclick="filterGames('fps')">Шутеры</button>
+                <button class="nav-btn" onclick="filterGames('rpg')">RPG</button>
+                <button class="nav-btn" onclick="filterGames('indie')">Инди</button>
+                <button class="nav-btn" onclick="filterGames('survival')">Выживание</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="main">
+        <div class="container">
+            <h1 class="section-title">🎯 Популярные игры Steam</h1>
+            <div class="games-grid" id="gamesGrid"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 Steam Market. Все права защищены.</p>
+            <p style="margin-top: 10px; font-size: 12px;">Все игры принадлежат их правообладателям</p>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🛒 Корзина</h2>
+            <div class="modal-body" id="cartItems"></div>
+            <div class="cart-total" id="cartTotal">Итого: 0 руб.</div>
+            <button class="close-btn" onclick="closeCart()">Закрыть</button>
+            <button class="close-btn" style="background: #66c0f4; margin-top: 10px;" onclick="checkout()">Оформить заказ</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные об играх
+        const games = {json.dumps(steam_games, ensure_ascii=False)};
+        
+        // Корзина
+        let cart = [];
+        
+        // Отображение игр
+        function displayGames(gamesToShow = games) {{
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            
+            if (gamesToShow.length === 0) {{
+                grid.innerHTML = '<p style="text-align: center; color: #8f98a0; grid-column: 1/-1;">Игры не найдены</p>';
+                return;
+            }}
+            
+            gamesToShow.forEach(game => {{
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                
+                card.innerHTML = `
+                    <img src="${{game.image}}" alt="${{game.name}}" class="game-image" loading="lazy">
+                    <div class="game-info">
+                        <div class="game-title">${{game.name}}</div>
+                        <div class="game-description">${{game.description}}</div>
+                        <div class="game-genres">
+                            ${{game.genres.map(genre => `<span class="genre-tag">${{genre}}</span>`).join('')}}
+                        </div>
+                        <div class="game-footer">
+                            <div class="game-price">${{game.price}}</div>
+                            <button class="buy-button" onclick="addToCart(${{game.id}})">Купить</button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            }});
+        }}
+        
+        // Добавление в корзину
+        function addToCart(gameId) {{
+            const game = games.find(g => g.id === gameId);
+            if (!cart.find(item => item.id === gameId)) {{
+                cart.push(game);
+                updateCart();
+                alert(`✅ "${{game.name}}" добавлена в корзину!`);
+            }} else {{
+                alert('⚠️ Эта игра уже в корзине!');
+            }}
+        }}
+        
+        // Обновление корзины
+        function updateCart() {{
+            document.getElementById('cartCount').textContent = cart.length;
+            
+            const cartItems = document.getElementById('cartItems');
+            cartItems.innerHTML = '';
+            
+            let total = 0;
+            
+            cart.forEach(game => {{
+                const price = game.price === 'Бесплатно' ? 0 : parseInt(game.price.replace(/[^0-9]/g, ''));
+                total += price;
+                
+                cartItems.innerHTML += `
+                    <div class="cart-item">
+                        <span>${{game.name}}</span>
+                        <span>${{game.price}}</span>
+                    </div>
+                `;
+            }});
+            
+            document.getElementById('cartTotal').textContent = `Итого: ${{total.toLocaleString()}} руб.`;
+        }}
+        
+        // Открытие корзины
+        function openCart() {{
+            document.getElementById('cartModal').classList.add('active');
+        }}
+        
+        // Закрытие корзины
+        function closeCart() {{
+            document.getElementById('cartModal').classList.remove('active');
+        }}
+        
+        // Оформление заказа
+        function checkout() {{
+            if (cart.length === 0) {{
+                alert('⚠️ Корзина пуста!');
+                return;
+            }}
+            alert(`🎉 Спасибо за покупку! Вы купили ${{cart.length}} игр.`);
+            cart = [];
+            updateCart();
+            closeCart();
+        }}
+        
+        // Фильтрация игр
+        function filterGames(category) {{
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let filtered = games;
+            
+            if (category === 'free') {{
+                filtered = games.filter(g => g.price === 'Бесплатно');
+            }} else if (category === 'fps') {{
+                filtered = games.filter(g => g.genres.some(genre => genre.toLowerCase().includes('fps')));
+            }} else if (category === 'rpg') {{
+                filtered = games.filter(g => g.genres.some(genre => genre.toLowerCase().includes('rpg')));
+            }} else if (category === 'indie') {{
+                filtered = games.filter(g => g.genres.some(genre => genre.toLowerCase().includes('indie')));
+            }} else if (category === 'survival') {{
+                filtered = games.filter(g => g.genres.some(genre => genre.toLowerCase().includes('survival')));
+            }}
+            
+            displayGames(filtered);
+        }}
+        
+        // Поиск
+        document.getElementById('searchInput').addEventListener('input', (e) => {{
+            const query = e.target.value.toLowerCase();
+            const filtered = games.filter(game => 
+                game.name.toLowerCase().includes(query) ||
+                game.description.toLowerCase().includes(query) ||
+                game.genres.some(g => g.toLowerCase().includes(query))
+            );
+            displayGames(filtered);
+        }});
+        
+        // Закрытие модалки при клике вне её
+        document.getElementById('cartModal').addEventListener('click', (e) => {{
+            if (e.target.id === 'cartModal') {{
+                closeCart();
+            }}
+        }});
+        
+        // Инициализация
+        displayGames();
+    </script>
+</body>
+</html>'''
+
+# Сохраняем файл
+with open('/mnt/agents/output/steam_market.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("✅ Файл создан: /mnt/agents/output/steam_market.html")
+print(f"📊 Размер: {len(html_content) / 1024:.2f} KB")
+print(f"🎮 Игр: {len(steam_games)}")
